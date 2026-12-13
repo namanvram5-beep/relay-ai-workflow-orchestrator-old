@@ -1,0 +1,10 @@
+﻿
+[6] AI schema enforcement (worker pointed at a non-JSON model)
+      schema attempt 1: valid=False error=output is not valid JSON (Expecting value) raw='[alpha:alpha-small] Regarding You are a support ticket classifier for an electro'
+      schema attempt 2: valid=False error=output is not valid JSON (Expecting value) raw='[alpha:alpha-small] Regarding Your previous reply did not conform to the JSON Sc'
+  PASS  run failed cleanly with ai_schema_validation_failed
+  PASS  exactly two schema attempts (one repair retry)
+  PASS  nothing downstream executed
+
+3/3 checks passed
+exit=0

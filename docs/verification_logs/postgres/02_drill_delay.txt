@@ -1,0 +1,17 @@
+﻿[drill] worker started pid=46108
+[drill] triggered run_8a60a4936c8545ec
+[drill] HARD-KILLED worker pid=46108 (process tree) during pack_delay (confirm email already in the ledger, delay step 'waiting')
+[drill] worker processes alive after kill: 0
+[drill] run status at kill: running; steps: confirm=succeeded, pack_delay=waiting
+[drill] worker restarted pid=42956
+[drill] final run status: succeeded
+    #1 confirm          succeeded  attempt=1 key=run_8a60a4936c8545ec:confirm:1 replayed=False resumed_after_crash=False
+    #2 pack_delay       succeeded  attempt=1 key=None replayed=False resumed_after_crash=False
+    #3 create_shipment  succeeded  attempt=1 key=run_8a60a4936c8545ec:create_shipment:3 replayed=False resumed_after_crash=False
+    #4 shipped_notice   succeeded  attempt=1 key=run_8a60a4936c8545ec:shipped_notice:4 replayed=False resumed_after_crash=False
+[drill] running scripts/duplication_check.py
+Ledger entries checked: 3 (executed: 3, replays absorbed: 0, rejected: 0)
+  email.send: 2 executed
+  shipment.create: 1 executed
+
+PASS: every side effect executed exactly once.

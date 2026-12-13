@@ -1,0 +1,7 @@
+fastapi==0.115.6
+uvicorn==0.32.1
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+httpx==0.28.1
+jsonschema==4.23.0
+pytest==8.3.4

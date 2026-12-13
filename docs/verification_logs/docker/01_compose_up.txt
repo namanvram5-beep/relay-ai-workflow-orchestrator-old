@@ -1,0 +1,20 @@
+# docker compose up --build -d on AlmaLinux 9.8 VM (Docker Engine 29.7.2, containerd v2.3.3, runc 1.4.3)
+# (output copied verbatim from the VM terminal, 2026-12-13; build log abbreviated to the summary)
+
+ ✔ Image postgres:16-alpine     Pulled                                                  25.6s
+ ✔ Image relay-mock-world       Built                                                   49.6s
+ ✔ Image relay-api              Built                                                   49.6s
+ ✔ Image relay-worker           Built                                                   49.6s
+ ✔ Network relay_default        Created                                                  0.4s
+ ✔ Volume relay_pgdata          Created                                                  0.0s
+ ✔ Container relay-mock-world-1 Healthy                                                  6.1s
+ ✔ Container relay-postgres-1   Healthy                                                  5.6s
+ ✔ Container relay-api-1        Healthy                                                 10.1s
+ ✔ Container relay-worker-1     Started                                                 10.6s
+
+$ docker compose ps
+NAME                 IMAGE                COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+relay-api-1          relay-api            "uvicorn app.main:ap…"   api          11 seconds ago   Up 5 seconds (healthy)    127.0.0.1:8080->8080/tcp
+relay-mock-world-1   relay-mock-world     "python scripts/mock…"   mock-world   12 seconds ago   Up 10 seconds (healthy)   8080/tcp, 127.0.0.1:9210->9210/tcp
+relay-postgres-1     postgres:16-alpine   "docker-entrypoint.s…"   postgres     12 seconds ago   Up 10 seconds (healthy)   5432/tcp
+relay-worker-1       relay-worker         "python -m app.worker"   worker       11 seconds ago   Up 1 second               8080/tcp

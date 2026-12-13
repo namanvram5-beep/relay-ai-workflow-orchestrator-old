@@ -1,0 +1,27 @@
+# Docker crash drill with automatic restart, AlmaLinux 9.8 VM, Docker Engine 29.7.2
+# Worker container: init: true (tini as PID 1), restart: unless-stopped.
+# tools/crash_worker.py SIGKILLs the worker process inside the container (no graceful shutdown);
+# the container exits and Docker restarts it with no manual action.
+# (output copied verbatim from the VM terminal, 2026-12-13)
+
+$ curl -s -X POST http://localhost:9210/admin/reset
+{"status": "reset"}
+$ curl -s -X POST http://localhost:8080/workflows/wf_slow_fulfillment/trigger ... -d '{"input":{"order_id":"ord_2003","customer_email":"lena@example.com"}}'
+{"run_id":"run_8e1f39692de740b9","id":"run_8e1f39692de740b9","status":"queued","workflow_id":"wf_slow_fulfillment"}
+$ sleep 4
+== ledger before crash
+['email.send']
+== restarts before: 0
+$ docker compose exec worker python tools/crash_worker.py
+SIGKILLed worker pid(s): 7
+$ sleep 5
+== restarts after: 1
+NAME             IMAGE          COMMAND                  SERVICE   CREATED              STATUS         PORTS
+relay-worker-1   relay-worker   "python -m app.worker"   worker    About a minute ago   Up 4 seconds   8080/tcp
+== waiting for the run to finish (20s delay + lease expiry)
+$ python3 scripts/duplication_check.py --url http://localhost:9210
+Ledger entries checked: 3 (executed: 3, replays absorbed: 0, rejected: 0)
+  email.send: 2 executed
+  shipment.create: 1 executed
+
+PASS: every side effect executed exactly once.

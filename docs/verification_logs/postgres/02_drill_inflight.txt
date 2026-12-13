@@ -1,0 +1,18 @@
+﻿[drill] worker started pid=51556
+[drill] triggered run_bd64df70ea974a88
+[drill] HARD-KILLED worker pid=51556 (process tree) while the create_shipment POST was in flight (mock world latency 4000 ms)
+[drill] worker processes alive after kill: 0
+[drill] run status at kill: running; steps: confirm=succeeded, pack_delay=succeeded, create_shipment=succeeded, shipped_notice=running
+[drill] shipment executed by the world after the kill: True
+[drill] worker restarted pid=9964
+[drill] final run status: succeeded
+    #1 confirm          succeeded  attempt=1 key=run_bd64df70ea974a88:confirm:1 replayed=False resumed_after_crash=False
+    #2 pack_delay       succeeded  attempt=1 key=None replayed=False resumed_after_crash=False
+    #3 create_shipment  succeeded  attempt=1 key=run_bd64df70ea974a88:create_shipment:3 replayed=False resumed_after_crash=False
+    #4 shipped_notice   succeeded  attempt=2 key=run_bd64df70ea974a88:shipped_notice:4 replayed=True resumed_after_crash=True
+[drill] running scripts/duplication_check.py
+Ledger entries checked: 4 (executed: 3, replays absorbed: 1, rejected: 0)
+  email.send: 2 executed
+  shipment.create: 1 executed
+
+PASS: every side effect executed exactly once.

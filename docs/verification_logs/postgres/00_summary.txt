@@ -1,0 +1,13 @@
+﻿started 2026-12-13T16:26:13.2156154+05:30
+database: postgresql+psycopg://***@127.0.0.1:59818/postgres
+validate_pack exit=0
+drill delay : worker processes before start = 0
+drill delay exit=0 (0 = run succeeded AND duplication_check PASS)
+drill delay : worker processes after = 0
+drill inflight : worker processes before start = 0
+drill inflight exit=0 (0 = run succeeded AND duplication_check PASS)
+drill inflight : worker processes after = 0
+smoke_test exit=0
+demo_scenarios exit=0
+finished 2026-12-13T16:28:03.7684062+05:30
+pytest(postgres) exit=0

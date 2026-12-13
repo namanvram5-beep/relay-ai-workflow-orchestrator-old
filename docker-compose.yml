@@ -1,0 +1,80 @@
+name: relay
+
+x-relay-env: &relay-env
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-relay}:${POSTGRES_PASSWORD:-relay}@postgres:5432/${POSTGRES_DB:-relay}
+  RELAY_API_TOKEN: ${RELAY_API_TOKEN:-relay-demo-token}
+  MOCK_WORLD_URL: http://mock-world:9210
+  # http_request egress: only the mock world unless you extend the allowlist
+  RELAY_EGRESS_MODE: ${RELAY_EGRESS_MODE:-allowlist}
+  RELAY_EGRESS_ALLOWLIST: ${RELAY_EGRESS_ALLOWLIST:-mock-world:9210}
+  RELAY_AI_PROVIDER: ${RELAY_AI_PROVIDER:-heuristic}
+  RELAY_AI_BASE_URL: ${RELAY_AI_BASE_URL:-http://host.docker.internal:11434/v1}
+  RELAY_AI_API_KEY: ${RELAY_AI_API_KEY:-ollama}
+  RELAY_AI_MODEL: ${RELAY_AI_MODEL:-llama3.2}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-relay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relay}
+      POSTGRES_DB: ${POSTGRES_DB:-relay}
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # runs, steps and approvals survive `docker compose down` (not `down -v`)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-relay} -d ${POSTGRES_DB:-relay}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mock-world:
+    build: .
+    command: ["python", "scripts/mock_world.py", "--port", "9210"]
+    ports:
+      - "127.0.0.1:9210:9210"   # ledger + admin endpoints: host-local only
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9210/health', timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment: *relay-env
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-world:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    restart: unless-stopped
+
+  # Separate worker process. It is crash-safe by design (all state in Postgres,
+  # leases + fencing), so Docker simply restarts it after a crash:
+  #   docker compose exec worker python tools/crash_worker.py   # SIGKILL -> exit 137 -> auto-restart
+  #   docker compose kill -s SIGKILL worker && docker compose up -d worker   # manual variant
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    init: true                  # tini as PID 1, so the worker can really be SIGKILLed and reaped
+    environment: *relay-env
+    depends_on:
+      api:
+        condition: service_healthy   # api creates/migrates the schema first
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    stop_grace_period: 5s
+
+volumes:
+  pgdata:

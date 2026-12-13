@@ -1,0 +1,4 @@
+﻿server: PostgreSQL 16.2 on x86_64-pc-mingw64, compiled by gcc.exe (x86_64-posix-seh-rev2, Built by MinGW-W64 project) 12.2.0, 64-bit
+relay tables: ['approvals', 'jobs', 'runs', 'steps', 'workflows']
+jobs columns: ['available_at', 'claims', 'created_at', 'id', 'lease_expires_at', 'lease_owner', 'lease_token', 'run_id']
+rows in runs now (pytest on postgres ran last and recreates tables per test): 1
